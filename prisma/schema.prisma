@@ -1,0 +1,302 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+  INVITE
+}
+
+enum ConferenceStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  CANCELLED
+}
+
+// Előkészítve későbbi online fizetéshez
+enum PaymentStatus {
+  NOT_REQUIRED
+  PENDING
+  PAID
+  REFUNDED
+}
+
+enum TalkType {
+  TALK
+  KEYNOTE
+  WORKSHOP
+  PANEL
+  BREAK
+  OTHER
+}
+
+enum MaterialKind {
+  FILE
+  VIDEO_LINK
+  LINK
+  TEXT
+}
+
+enum MaterialVisibility {
+  PUBLIC
+  PARTICIPANTS
+}
+
+enum TopicStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String?
+  name            String
+  role            Role      @default(USER)
+  organization    String?
+  jobTitle        String?
+  bio             String?
+  phone           String?
+  whatsapp        String?
+  viber           String?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions          AuthSession[]
+  tokens            UserToken[]
+  registrations     Registration[]
+  organizerOf       ConferenceOrganizer[]
+  sentMessages      Message[]             @relation("sent")
+  receivedMessages  Message[]             @relation("received")
+  topics            ForumTopic[]
+  posts             ForumPost[]
+  uploadedMaterials Material[]
+  attachments       ForumAttachment[]
+  speakerProfiles   Speaker[]
+}
+
+model AuthSession {
+  id        String   @id // a süti értékének SHA-256 hash-e
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserToken {
+  id        String    @id @default(cuid())
+  userId    String
+  type      TokenType
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Conference {
+  id                   String           @id @default(cuid())
+  slug                 String           @unique
+  title                String
+  subtitle             String?
+  description          String
+  location             String?
+  venue                String?
+  address              String?
+  startDate            DateTime
+  endDate              DateTime
+  coverImageUrl        String?
+  capacity             Int?
+  registrationOpen     Boolean          @default(true)
+  registrationDeadline DateTime?
+  status               ConferenceStatus @default(DRAFT)
+  // fizetés előkészítése
+  priceAmount          Int?
+  priceCurrency        String?          @default("HUF")
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  organizers    ConferenceOrganizer[]
+  registrations Registration[]
+  speakers      Speaker[]
+  talks         Talk[]
+  messages      Message[]
+  topics        ForumTopic[]
+}
+
+model ConferenceOrganizer {
+  conferenceId String
+  userId       String
+  createdAt    DateTime   @default(now())
+  conference   Conference @relation(fields: [conferenceId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conferenceId, userId])
+}
+
+model Registration {
+  id            String             @id @default(cuid())
+  conferenceId  String
+  userId        String
+  status        RegistrationStatus @default(REGISTERED)
+  paymentStatus PaymentStatus      @default(NOT_REQUIRED)
+  // Láthatóság a többi résztvevő számára
+  showInDirectory Boolean @default(true)
+  showEmail       Boolean @default(false)
+  showPhone       Boolean @default(false)
+  showWhatsapp    Boolean @default(false)
+  showViber       Boolean @default(false)
+  note          String?
+  source        String             @default("web") // web | import | admin
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  cancelledAt   DateTime?
+  conference    Conference         @relation(fields: [conferenceId], references: [id], onDelete: Cascade)
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conferenceId, userId])
+  @@index([conferenceId, status])
+}
+
+model Speaker {
+  id           String        @id @default(cuid())
+  conferenceId String
+  userId       String?
+  name         String
+  title        String?
+  organization String?
+  bio          String?
+  photoUrl     String?
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  conference   Conference    @relation(fields: [conferenceId], references: [id], onDelete: Cascade)
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  talks        TalkSpeaker[]
+}
+
+model Talk {
+  id           String        @id @default(cuid())
+  conferenceId String
+  title        String
+  description  String?
+  type         TalkType      @default(TALK)
+  startsAt     DateTime
+  endsAt       DateTime
+  room         String?
+  track        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  conference   Conference    @relation(fields: [conferenceId], references: [id], onDelete: Cascade)
+  speakers     TalkSpeaker[]
+  materials    Material[]
+
+  @@index([conferenceId, startsAt])
+}
+
+model TalkSpeaker {
+  talkId    String
+  speakerId String
+  talk      Talk    @relation(fields: [talkId], references: [id], onDelete: Cascade)
+  speaker   Speaker @relation(fields: [speakerId], references: [id], onDelete: Cascade)
+
+  @@id([talkId, speakerId])
+}
+
+model Material {
+  id           String             @id @default(cuid())
+  talkId       String
+  kind         MaterialKind
+  title        String
+  visibility   MaterialVisibility @default(PARTICIPANTS)
+  storageKey   String?
+  fileName     String?
+  mimeType     String?
+  size         Int?
+  url          String?
+  content      String?
+  uploadedById String?
+  createdAt    DateTime           @default(now())
+  talk         Talk               @relation(fields: [talkId], references: [id], onDelete: Cascade)
+  uploadedBy   User?              @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+}
+
+model Message {
+  id           String     @id @default(cuid())
+  conferenceId String
+  senderId     String
+  recipientId  String
+  body         String
+  createdAt    DateTime   @default(now())
+  readAt       DateTime?
+  conference   Conference @relation(fields: [conferenceId], references: [id], onDelete: Cascade)
+  sender       User       @relation("sent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient    User       @relation("received", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([conferenceId, recipientId, readAt])
+  @@index([conferenceId, senderId, recipientId, createdAt])
+}
+
+model ForumTopic {
+  id           String            @id @default(cuid())
+  conferenceId String
+  authorId     String
+  title        String
+  body         String
+  status       TopicStatus       @default(PENDING)
+  pinned       Boolean           @default(false)
+  locked       Boolean           @default(false)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  conference   Conference        @relation(fields: [conferenceId], references: [id], onDelete: Cascade)
+  author       User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  posts        ForumPost[]
+  attachments  ForumAttachment[]
+
+  @@index([conferenceId, status])
+}
+
+model ForumPost {
+  id          String            @id @default(cuid())
+  topicId     String
+  authorId    String
+  body        String
+  createdAt   DateTime          @default(now())
+  topic       ForumTopic        @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  author      User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  attachments ForumAttachment[]
+}
+
+model ForumAttachment {
+  id           String      @id @default(cuid())
+  topicId      String?
+  postId       String?
+  storageKey   String
+  fileName     String
+  mimeType     String
+  size         Int
+  uploadedById String?
+  createdAt    DateTime    @default(now())
+  topic        ForumTopic? @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  post         ForumPost?  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  uploadedBy   User?       @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+}
