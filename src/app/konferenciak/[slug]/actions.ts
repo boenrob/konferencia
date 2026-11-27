@@ -10,8 +10,9 @@ import { str, optStr, zodErrors, type FormState } from "@/lib/form";
 import { profileFromForm, profileSchema, signupSchema, visibilityFromForm } from "@/lib/profile";
 import { registerUser } from "@/services/registration";
 import { sendVerificationEmail } from "@/app/(auth)/actions";
+import { googleMapsNavUrl, hasPlace, wazeNavUrl } from "@/lib/maps";
 
-async function confirmationMail(email: string, name: string, conf: { title: string; slug: string; startDate: Date; endDate: Date; location: string | null }) {
+async function confirmationMail(email: string, name: string, conf: { title: string; slug: string; startDate: Date; endDate: Date; location: string | null; venue: string | null; address: string | null; latitude: number | null; longitude: number | null }) {
   await sendMail({
     to: email,
     subject: `Jelentkezés visszaigazolása – ${conf.title}`,
@@ -19,6 +20,7 @@ async function confirmationMail(email: string, name: string, conf: { title: stri
       `Kedves ${name}!`,
       `Jelentkezésedet a(z) „${conf.title}” konferenciára rögzítettük.`,
       `Időpont: ${formatDateRange(conf.startDate, conf.endDate)}${conf.location ? `, helyszín: ${conf.location}` : ""}.`,
+      ...(hasPlace(conf) ? [`Útvonaltervezés – Google Maps: ${googleMapsNavUrl(conf)} · Waze: ${wazeNavUrl(conf)}`] : []),
       "A résztvevői felületen eléred a programot, az előadások anyagait, a résztvevőket és a fórumot. A jelentkezést a Fiókom oldalon bármikor lemondhatod.",
     ],
     action: { label: "Résztvevői felület", url: appUrl(`/konferenciak/${conf.slug}`) },

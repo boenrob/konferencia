@@ -76,6 +76,10 @@ model User {
   phone           String?
   whatsapp        String?
   viber           String?
+  linkedinUrl     String?
+  facebookUrl     String?
+  avatarKey       String?
+  avatarMime      String?
   emailVerifiedAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -123,6 +127,9 @@ model Conference {
   location             String?
   venue                String?
   address              String?
+  // Pontos térképhelyhez (opcionális); ha üres, a cím alapján keres a térkép
+  latitude             Float?
+  longitude            Float?
   startDate            DateTime
   endDate              DateTime
   coverImageUrl        String?
@@ -166,6 +173,8 @@ model Registration {
   showPhone       Boolean @default(false)
   showWhatsapp    Boolean @default(false)
   showViber       Boolean @default(false)
+  showLinkedin    Boolean @default(true)
+  showFacebook    Boolean @default(false)
   note          String?
   source        String             @default("web") // web | import | admin
   createdAt     DateTime           @default(now())

@@ -7,6 +7,8 @@ export type ImportRow = {
   phone?: string;
   whatsapp?: string;
   viber?: string;
+  linkedinUrl?: string;
+  facebookUrl?: string;
   organization?: string;
   jobTitle?: string;
 };
@@ -17,6 +19,8 @@ const HEADER_ALIASES: Record<keyof ImportRow, string[]> = {
   phone: ["telefon", "telefonszám", "phone", "tel", "mobil"],
   whatsapp: ["whatsapp", "whats app"],
   viber: ["viber"],
+  linkedinUrl: ["linkedin", "linkedin profil", "linkedin url"],
+  facebookUrl: ["facebook", "facebook profil", "facebook url"],
   organization: ["szervezet", "cég", "ceg", "organization", "company", "intézmény"],
   jobTitle: ["beosztás", "beosztas", "pozíció", "title", "job title", "position"],
 };
@@ -35,6 +39,11 @@ function mapHeaders(headers: string[]): Partial<Record<keyof ImportRow, number>>
   });
   // Vezetéknév + keresztnév külön oszlopban
   return map;
+}
+
+function normalizeSocial(v: string) {
+  if (!v) return undefined;
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }
 
 export type ParseResult = { rows: ImportRow[]; errors: string[] };
@@ -77,6 +86,8 @@ export function rowsFromTable(table: string[][]): ParseResult {
       phone: get("phone") || undefined,
       whatsapp: get("whatsapp") || undefined,
       viber: get("viber") || undefined,
+      linkedinUrl: normalizeSocial(get("linkedinUrl")),
+      facebookUrl: normalizeSocial(get("facebookUrl")),
       organization: get("organization") || undefined,
       jobTitle: get("jobTitle") || undefined,
     });

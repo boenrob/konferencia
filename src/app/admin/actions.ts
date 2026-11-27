@@ -34,6 +34,8 @@ const conferenceSchema = z
     status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
     priceAmount: z.coerce.number().int().nonnegative().nullable(),
     priceCurrency: z.string().max(5).nullable(),
+    latitude: z.coerce.number().min(-90, "Érvénytelen szélesség.").max(90, "Érvénytelen szélesség.").nullable(),
+    longitude: z.coerce.number().min(-180, "Érvénytelen hosszúság.").max(180, "Érvénytelen hosszúság.").nullable(),
   })
   .refine((d) => d.endDate >= d.startDate, { message: "A záró dátum nem lehet korábbi a kezdésnél.", path: ["endDate"] });
 
@@ -56,6 +58,8 @@ function conferenceFromForm(fd: FormData) {
     status: str(fd, "status") || "DRAFT",
     priceAmount: optStr(fd, "priceAmount"),
     priceCurrency: optStr(fd, "priceCurrency"),
+    latitude: optStr(fd, "latitude")?.replace(",", ".") ?? null,
+    longitude: optStr(fd, "longitude")?.replace(",", ".") ?? null,
   };
 }
 
@@ -214,7 +218,7 @@ export async function importParticipantsAction(_: FormState, fd: FormData): Prom
     const isNew = !user;
     if (!user) {
       user = await db.user.create({
-        data: { email: row.email, name: row.name, phone: row.phone, whatsapp: row.whatsapp, viber: row.viber, organization: row.organization, jobTitle: row.jobTitle },
+        data: { email: row.email, name: row.name, phone: row.phone, whatsapp: row.whatsapp, viber: row.viber, linkedinUrl: row.linkedinUrl, facebookUrl: row.facebookUrl, organization: row.organization, jobTitle: row.jobTitle },
       });
       createdUsers++;
     } else {
@@ -223,6 +227,7 @@ export async function importParticipantsAction(_: FormState, fd: FormData): Prom
         where: { id: user.id },
         data: {
           phone: user.phone ?? row.phone, whatsapp: user.whatsapp ?? row.whatsapp, viber: user.viber ?? row.viber,
+          linkedinUrl: user.linkedinUrl ?? row.linkedinUrl, facebookUrl: user.facebookUrl ?? row.facebookUrl,
           organization: user.organization ?? row.organization, jobTitle: user.jobTitle ?? row.jobTitle,
         },
       });
@@ -230,7 +235,7 @@ export async function importParticipantsAction(_: FormState, fd: FormData): Prom
     const { created } = await registerUser({
       conference, userId: user.id, source: "import", skipChecks: true,
       // importált résztvevőnél alapból csak a név látszik; a résztvevő maga dönt a többiről
-      visibility: { showInDirectory: true, showEmail: false, showPhone: false, showWhatsapp: false, showViber: false },
+      visibility: { showInDirectory: true, showEmail: false, showPhone: false, showWhatsapp: false, showViber: false, showLinkedin: false, showFacebook: false },
     });
     if (created) newRegs++; else already++;
     if (sendInvites && created) {
@@ -252,7 +257,7 @@ export async function addParticipantAction(_: FormState, fd: FormData): Promise<
   const name = str(fd, "name") || email.data.split("@")[0];
   let user = await db.user.findUnique({ where: { email: email.data } });
   if (!user) user = await db.user.create({ data: { email: email.data, name } });
-  const { created } = await registerUser({ conference, userId: user.id, source: "admin", skipChecks: true, visibility: { showInDirectory: true, showEmail: false, showPhone: false, showWhatsapp: false, showViber: false } });
+  const { created } = await registerUser({ conference, userId: user.id, source: "admin", skipChecks: true, visibility: { showInDirectory: true, showEmail: false, showPhone: false, showWhatsapp: false, showViber: false, showLinkedin: false, showFacebook: false } });
   if (!created) return { error: "Már jelentkezett erre a konferenciára." };
   if (bool(fd, "sendInvites")) {
     if (!user.passwordHash) await inviteMail(user, conference);

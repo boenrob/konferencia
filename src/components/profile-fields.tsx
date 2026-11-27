@@ -1,6 +1,6 @@
 import { Field, TextArea } from "./forms";
 
-type P = { name?: string; organization?: string | null; jobTitle?: string | null; phone?: string | null; whatsapp?: string | null; viber?: string | null; bio?: string | null };
+type P = { name?: string; organization?: string | null; jobTitle?: string | null; phone?: string | null; whatsapp?: string | null; viber?: string | null; linkedinUrl?: string | null; facebookUrl?: string | null; bio?: string | null };
 
 export function ProfileFields({ user, withBio = false }: { user?: P; withBio?: boolean }) {
   return (
@@ -11,6 +11,8 @@ export function ProfileFields({ user, withBio = false }: { user?: P; withBio?: b
       <Field name="phone" label="Telefonszám" type="tel" defaultValue={user?.phone} placeholder="+36 30 123 4567" autoComplete="tel" />
       <Field name="whatsapp" label="WhatsApp" type="tel" defaultValue={user?.whatsapp} placeholder="+36 30 123 4567" />
       <Field name="viber" label="Viber" type="tel" defaultValue={user?.viber} placeholder="+36 30 123 4567" />
+      <Field name="linkedinUrl" label="LinkedIn profil" defaultValue={user?.linkedinUrl} placeholder="linkedin.com/in/neved" className="sm:col-start-1" />
+      <Field name="facebookUrl" label="Facebook profil" defaultValue={user?.facebookUrl} placeholder="facebook.com/neved" />
       {withBio && <TextArea name="bio" label="Bemutatkozás" defaultValue={user?.bio} rows={3} className="sm:col-span-2" hint="Rövid bemutatkozás a többi résztvevő számára." />}
     </div>
   );

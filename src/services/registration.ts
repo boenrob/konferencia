@@ -8,6 +8,8 @@ export type Visibility = {
   showPhone: boolean;
   showWhatsapp: boolean;
   showViber: boolean;
+  showLinkedin?: boolean;
+  showFacebook?: boolean;
 };
 
 export async function activeRegistrationCount(conferenceId: string) {

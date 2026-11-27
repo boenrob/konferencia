@@ -7,13 +7,14 @@ import { formatDateTime } from "@/lib/format";
 import { canMessage } from "@/services/community";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { Alert, Avatar } from "@/components/ui";
+import { avatarUrl } from "@/lib/avatar";
 import { sendMessageAction } from "../../community-actions";
 import { AutoScroll } from "./auto-scroll";
 
 export default async function Page({ params }: { params: Promise<{ slug: string; userId: string }> }) {
   const { slug, userId } = await params;
   const { conference, user, manager } = await requireConferenceMember(slug);
-  const other = await db.user.findUnique({ where: { id: userId }, select: { id: true, name: true, organization: true } });
+  const other = await db.user.findUnique({ where: { id: userId }, select: { id: true, name: true, organization: true, avatarKey: true } });
   if (!other) notFound();
   const messages = await db.message.findMany({
     where: { conferenceId: conference.id, OR: [{ senderId: user.id, recipientId: other.id }, { senderId: other.id, recipientId: user.id }] },
@@ -27,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
       <Link href={`/konferenciak/${slug}/uzenetek`} className="mb-4 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900"><ArrowLeft className="h-4 w-4" />Összes üzenet</Link>
       <div className="card flex flex-col">
         <div className="flex items-center gap-3 border-b border-slate-100 p-4">
-          <Avatar name={other.name} />
+          <Avatar name={other.name} src={avatarUrl(other)} />
           <div><p className="font-semibold">{other.name}</p>{other.organization && <p className="text-sm text-slate-500">{other.organization}</p>}</div>
         </div>
         <div id="thread" className="max-h-[60vh] min-h-48 space-y-3 overflow-y-auto bg-slate-50 p-4">

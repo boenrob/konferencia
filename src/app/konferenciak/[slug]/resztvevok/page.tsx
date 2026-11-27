@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { requireConferenceMember } from "@/lib/permissions";
 import { telUrl, viberUrl, whatsappUrl } from "@/lib/contact";
 import { Avatar, Badge, EmptyState } from "@/components/ui";
+import { FacebookIcon, LinkedinIcon } from "@/components/brand-icons";
+import { avatarUrl } from "@/lib/avatar";
 
 export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string }> }) {
   const { slug } = await params;
@@ -43,11 +45,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               (showAll || r.showPhone) && u.phone && { icon: Phone, label: u.phone, href: telUrl(u.phone) },
               (showAll || r.showWhatsapp) && u.whatsapp && { icon: MessageCircle, label: `WhatsApp: ${u.whatsapp}`, href: whatsappUrl(u.whatsapp) },
               (showAll || r.showViber) && u.viber && { icon: MessageCircle, label: `Viber: ${u.viber}`, href: viberUrl(u.viber) },
-            ].filter(Boolean) as { icon: typeof Mail; label: string; href: string }[];
+              (showAll || r.showLinkedin) && u.linkedinUrl && { icon: LinkedinIcon, label: "LinkedIn profil", href: u.linkedinUrl, external: true },
+              (showAll || r.showFacebook) && u.facebookUrl && { icon: FacebookIcon, label: "Facebook profil", href: u.facebookUrl, external: true },
+            ].filter(Boolean) as { icon: React.ComponentType<{ className?: string }>; label: string; href: string; external?: boolean }[];
             return (
               <div key={u.id} className="card flex flex-col p-5">
                 <div className="flex items-start gap-3">
-                  <Avatar name={u.name} size={48} />
+                  <Avatar name={u.name} size={56} src={avatarUrl(u)} />
                   <div className="min-w-0">
                     <p className="font-semibold">{u.name} {self && <Badge color="blue">Te</Badge>}</p>
                     {(u.jobTitle || u.organization) && <p className="text-sm text-slate-600">{[u.jobTitle, u.organization].filter(Boolean).join(", ")}</p>}
@@ -58,7 +62,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 {contacts.length > 0 && (
                   <ul className="mt-3 space-y-1 text-sm">
                     {contacts.map((c) => (
-                      <li key={c.href}><a href={c.href} className="flex items-center gap-2 text-slate-700 hover:text-brand-800"><c.icon className="h-4 w-4 shrink-0 text-slate-400" /><span className="truncate">{c.label}</span></a></li>
+                      <li key={c.href}><a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex items-center gap-2 text-slate-700 hover:text-brand-800"><c.icon className="h-4 w-4 shrink-0 text-slate-400" /><span className="truncate">{c.label}</span></a></li>
                     ))}
                   </ul>
                 )}

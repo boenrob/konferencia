@@ -40,6 +40,7 @@ await p1.fill("#name", "Teszt Elek");
 await p1.fill("#organization", "Teszt Kft.");
 await p1.fill("#phone", "+36 30 555 6666");
 await p1.fill("#viber", "+36 30 555 6666");
+await p1.fill("#linkedinUrl", "linkedin.com/in/teszt-elek");
 await p1.check("input[name=showViber]");
 await p1.check("input[name=acceptTerms]");
 await p1.screenshot({ path: `${SHOTS}/03-jelentkezes.png`, fullPage: true });
@@ -51,9 +52,31 @@ await p1.goto(`${BASE}/konferenciak/${SLUG}/resztvevok`);
 await expectText(p1, "Kiss Anna", "Résztvevőlista látható");
 await expectText(p1, "WhatsApp: +36301112222", "Engedélyezett WhatsApp látszik");
 (await p1.getByText("bence@example.com").count()) === 0 ? step("Nem engedélyezett e-mail rejtve") : fail("Rejtett e-mail látszik");
+(await p1.locator('a[href="https://www.linkedin.com/in/minta-anna"]').count()) > 0 ? step("LinkedIn link látszik a listában") : fail("LinkedIn link hiányzik");
 await p1.screenshot({ path: `${SHOTS}/04-resztvevok.png`, fullPage: true });
 
+// 2b) Térkép és navigáció
+await p1.goto(`${BASE}/konferenciak/${SLUG}`);
+(await p1.locator('iframe[src*="maps.google.com"]').count()) > 0 ? step("Térkép beágyazva") : fail("Nincs térkép");
+const gm = await p1.locator('a[href^="https://www.google.com/maps/dir/"]').first().getAttribute("href");
+const wz = await p1.locator('a[href^="https://waze.com/ul"]').first().getAttribute("href");
+gm && wz ? step(`Navigációs linkek: ${gm} | ${wz}`) : fail("Navigációs link hiányzik");
+await p1.locator("#helyszin").screenshot({ path: `${SHOTS}/12-terkep.png` }).catch(() => {});
+
+// 2c) Profilkép feltöltése
+await p1.goto(`${BASE}/fiokom`);
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+writeFileSync("/tmp/avatar.png", png);
+await p1.setInputFiles("input[name=avatar]", "/tmp/avatar.png");
+await p1.click("button:has-text('Kép feltöltése')");
+await p1.waitForTimeout(1500);
+await expectText(p1, "Profilkép frissítve", "Profilkép feltöltve");
+const av = await p1.locator('img[src^="/api/files/avatar/"]').first().getAttribute("src");
+const avRes = av ? await p1.request.get(`${BASE}${av}`) : null;
+avRes?.status() === 200 ? step("Profilkép megjelenik") : fail("Profilkép nem tölthető be");
+
 // 3) Üzenet küldése
+await p1.goto(`${BASE}/konferenciak/${SLUG}/resztvevok`);
 await p1.locator("main a[href*=\"/uzenetek/\"]").first().click();
 await p1.waitForURL(/uzenetek\//);
 await p1.fill("textarea[name=body]", "Szia! Találkozunk a kávészünetben?");
@@ -70,11 +93,16 @@ writeFileSync("/tmp/csatolmany.txt", "privát anyag");
 await p1.setInputFiles("input[name=files]", "/tmp/csatolmany.txt");
 await Promise.all([p1.waitForURL(/forum\/c/), p1.click("button[type=submit]")]);
 await expectText(p1, "Jóváhagyásra vár", "Fórumtéma jóváhagyásra vár");
+const topicUrl = p1.url();
+await expectText(p1, "Digitális Jövő", "Fórumtémánál látszik a konferencia neve");
+await p1.goto(`${BASE}/forumok`);
+await expectText(p1, "Fórum megnyitása", "Összesítő Fórumok oldal");
+await p1.screenshot({ path: `${SHOTS}/13-forumok.png`, fullPage: true });
 
 // 5) Admin: téma jóváhagyása, import, anyag feltöltés
 const pa = await newPage();
 await login(pa, "admin@example.com", process.env.ADMIN_PASSWORD || "Admin12345!");
-await pa.goto(p1.url());
+await pa.goto(topicUrl);
 await pa.click("button:has-text('Jóváhagyás')");
 await pa.waitForTimeout(1000);
 await pa.reload();

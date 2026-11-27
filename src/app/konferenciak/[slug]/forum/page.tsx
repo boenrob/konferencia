@@ -5,6 +5,7 @@ import { requireConferenceMember } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/format";
 import { topicStatusLabel } from "@/lib/labels";
 import { Badge, EmptyState } from "@/components/ui";
+import { ForumConferenceLabel } from "@/components/forum-label";
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -20,8 +21,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <div className="max-w-4xl">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Fórum</h2>
-          <p className="text-sm text-slate-600">Zárt felület a konferencia résztvevőinek. Az új témákat a szervezők hagyják jóvá.</p>
+          <ForumConferenceLabel title={conference.title} />
+          <h2 className="mt-2 text-2xl font-bold">Fórum</h2>
+          <p className="text-sm text-slate-600">A(z) <b>{conference.title}</b> résztvevőinek zárt fóruma. Az új témákat a szervezők hagyják jóvá.</p>
         </div>
         <Link href={`/konferenciak/${slug}/forum/uj`} className="btn-primary"><Plus className="h-4 w-4" />Új téma</Link>
       </div>

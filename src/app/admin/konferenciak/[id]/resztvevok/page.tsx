@@ -67,7 +67,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <thead><tr><th>Név</th><th>Elérhetőség</th><th>Láthatóság</th><th>Állapot</th><th>Jelentkezett</th><th /></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {regs.map((r) => {
-                const vis = [r.showEmail && "e-mail", r.showPhone && "telefon", r.showWhatsapp && "WhatsApp", r.showViber && "Viber"].filter(Boolean).join(", ");
+                const vis = [r.showEmail && "e-mail", r.showPhone && "telefon", r.showWhatsapp && "WhatsApp", r.showViber && "Viber", r.showLinkedin && "LinkedIn", r.showFacebook && "Facebook"].filter(Boolean).join(", ");
                 return (
                   <tr key={r.id}>
                     <td className="min-w-44">
@@ -80,6 +80,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                       {r.user.phone && <p className="text-xs">Tel: {r.user.phone}</p>}
                       {r.user.whatsapp && <p className="text-xs">WhatsApp: {r.user.whatsapp}</p>}
                       {r.user.viber && <p className="text-xs">Viber: {r.user.viber}</p>}
+                      {r.user.linkedinUrl && <a href={r.user.linkedinUrl} target="_blank" rel="noopener noreferrer" className="link block text-xs">LinkedIn</a>}
+                      {r.user.facebookUrl && <a href={r.user.facebookUrl} target="_blank" rel="noopener noreferrer" className="link block text-xs">Facebook</a>}
                     </td>
                     <td className="min-w-36 text-xs text-slate-600">{r.showInDirectory ? "Listában látszik" : "Rejtett"}{vis && <><br />Megosztva: {vis}</>}</td>
                     <td><Badge color={r.status === "REGISTERED" ? "green" : "gray"}>{registrationStatusLabel[r.status]}</Badge>{r.source !== "web" && <p className="mt-1 text-xs text-slate-400">{r.source === "import" ? "importált" : "admin"}</p>}{r.note && <p className="mt-1 max-w-48 text-xs text-slate-500" title={r.note}>💬 {r.note}</p>}</td>

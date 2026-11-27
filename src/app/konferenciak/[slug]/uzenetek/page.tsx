@@ -3,6 +3,7 @@ import { requireConferenceMember } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/format";
 import { conversations } from "@/services/community";
 import { Avatar, EmptyState } from "@/components/ui";
+import { avatarUrl } from "@/lib/avatar";
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -19,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           {list.map((c) => (
             <li key={c.other.id}>
               <Link href={`/konferenciak/${slug}/uzenetek/${c.other.id}`} className="flex items-center gap-3 p-4 hover:bg-slate-50">
-                <Avatar name={c.other.name} />
+                <Avatar name={c.other.name} src={avatarUrl(c.other)} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className={`truncate ${c.unread ? "font-bold" : "font-medium"}`}>{c.other.name}</p>

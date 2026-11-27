@@ -7,6 +7,7 @@ import { passwordSchema, str, zodErrors, type FormState } from "@/lib/form";
 import { appUrl, sendMail } from "@/lib/mail";
 import { profileFromForm, profileSchema, visibilityFromForm } from "@/lib/profile";
 import { cancelRegistration } from "@/services/registration";
+import { saveUpload, storage } from "@/lib/storage";
 import { sendVerificationEmail } from "@/app/(auth)/actions";
 
 export async function updateProfileAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -54,4 +55,27 @@ export async function cancelRegistrationAction(fd: FormData) {
   });
   revalidatePath("/fiokom");
   revalidatePath(`/konferenciak/${reg.conference.slug}`, "layout");
+}
+
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+export async function uploadAvatarAction(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const file = fd.get("avatar");
+  if (!(file instanceof File) || file.size === 0) return { error: "Válassz ki egy képet." };
+  if (!AVATAR_TYPES.includes(file.type)) return { error: "Csak JPG, PNG, WEBP vagy GIF kép tölthető fel." };
+  if (file.size > 5 * 1024 * 1024) return { error: "A kép legfeljebb 5 MB lehet." };
+  const saved = await saveUpload(file, `avatars/${user.id}`);
+  if (user.avatarKey) await storage().delete(user.avatarKey).catch(() => {});
+  await db.user.update({ where: { id: user.id }, data: { avatarKey: saved.storageKey, avatarMime: saved.mimeType } });
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Profilkép frissítve." };
+}
+
+export async function removeAvatarAction() {
+  const user = await requireUser();
+  if (!user.avatarKey) return;
+  await storage().delete(user.avatarKey).catch(() => {});
+  await db.user.update({ where: { id: user.id }, data: { avatarKey: null, avatarMime: null } });
+  revalidatePath("/", "layout");
 }

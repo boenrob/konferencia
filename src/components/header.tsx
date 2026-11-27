@@ -10,7 +10,7 @@ export async function Header() {
   const appName = process.env.APP_NAME || "Konferencia";
   const nav = [
     { href: "/konferenciak", label: "Konferenciák" },
-    ...(user ? [{ href: "/fiokom", label: "Fiókom" }] : []),
+    ...(user ? [{ href: "/forumok", label: "Fórumok" }, { href: "/fiokom", label: "Fiókom" }] : []),
     ...(manager ? [{ href: "/admin", label: "Admin" }] : []),
   ];
   return (

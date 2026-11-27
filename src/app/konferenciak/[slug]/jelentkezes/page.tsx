@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <div className="card p-6 sm:p-8">
             <ApplyForm
               conferenceId={conference.id}
-              user={user ? { name: user.name, email: user.email, organization: user.organization, jobTitle: user.jobTitle, phone: user.phone, whatsapp: user.whatsapp, viber: user.viber } : null}
+              user={user ? { name: user.name, email: user.email, organization: user.organization, jobTitle: user.jobTitle, phone: user.phone, whatsapp: user.whatsapp, viber: user.viber, linkedinUrl: user.linkedinUrl, facebookUrl: user.facebookUrl } : null}
               visibility={registration ?? undefined}
             />
           </div>

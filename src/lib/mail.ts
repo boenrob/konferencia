@@ -21,7 +21,8 @@ function escapeHtml(s: string) {
 }
 
 function layout(title: string, paragraphs: string[], action?: { label: string; url: string }) {
-  const body = paragraphs.map((p) => `<p style="margin:0 0 14px">${escapeHtml(p)}</p>`).join("");
+  const linkify = (s: string) => s.replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:#1d35d7">${u}</a>`);
+  const body = paragraphs.map((p) => `<p style="margin:0 0 14px">${linkify(escapeHtml(p))}</p>`).join("");
   const button = action
     ? `<p style="margin:24px 0"><a href="${action.url}" style="background:#1e3a8a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">${escapeHtml(action.label)}</a></p><p style="font-size:12px;color:#64748b">Ha a gomb nem működik, másold be ezt a címet a böngésződbe:<br>${action.url}</p>`
     : "";

@@ -7,8 +7,8 @@ import { ProfileFields } from "@/components/profile-fields";
 import { VisibilityFields } from "@/components/visibility-fields";
 import { applyAction } from "../actions";
 
-type U = { name: string; email: string; organization: string | null; jobTitle: string | null; phone: string | null; whatsapp: string | null; viber: string | null };
-type V = { showInDirectory: boolean; showEmail: boolean; showPhone: boolean; showWhatsapp: boolean; showViber: boolean };
+type U = { name: string; email: string; organization: string | null; jobTitle: string | null; phone: string | null; whatsapp: string | null; viber: string | null; linkedinUrl: string | null; facebookUrl: string | null };
+type V = { showInDirectory: boolean; showEmail: boolean; showPhone: boolean; showWhatsapp: boolean; showViber: boolean; showLinkedin: boolean; showFacebook: boolean };
 
 export function ApplyForm({ conferenceId, user, visibility }: { conferenceId: string; user: U | null; visibility?: V }) {
   const [mode, setMode] = useState<"signup" | "login">("signup");

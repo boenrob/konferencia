@@ -3,6 +3,29 @@ import { emailSchema, passwordSchema, optStr, str, bool } from "./form";
 
 const optional = z.string().trim().max(200).nullable();
 
+/** "linkedin.com/in/valaki" -> "https://linkedin.com/in/valaki"; csak az adott oldal linkje fogadható el */
+function socialUrl(hosts: string[], label: string) {
+  return z
+    .string()
+    .trim()
+    .max(300)
+    .nullable()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const withProto = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+      try {
+        const u = new URL(withProto);
+        const host = u.hostname.replace(/^(www|m|hu|[a-z]{2})\./, "");
+        if (!hosts.includes(host)) throw new Error();
+        u.protocol = "https:";
+        return u.toString();
+      } catch {
+        ctx.addIssue({ code: "custom", message: `Adj meg érvényes ${label} profil linket.` });
+        return z.NEVER;
+      }
+    });
+}
+
 export const profileSchema = z.object({
   name: z.string().trim().min(2, "Add meg a neved.").max(120),
   organization: optional,
@@ -10,6 +33,8 @@ export const profileSchema = z.object({
   phone: optional,
   whatsapp: optional,
   viber: optional,
+  linkedinUrl: socialUrl(["linkedin.com"], "LinkedIn"),
+  facebookUrl: socialUrl(["facebook.com", "fb.com"], "Facebook"),
   bio: z.string().trim().max(2000).nullable(),
 });
 
@@ -26,6 +51,8 @@ export function profileFromForm(fd: FormData) {
     phone: optStr(fd, "phone"),
     whatsapp: optStr(fd, "whatsapp"),
     viber: optStr(fd, "viber"),
+    linkedinUrl: optStr(fd, "linkedinUrl"),
+    facebookUrl: optStr(fd, "facebookUrl"),
     bio: optStr(fd, "bio"),
   };
 }
@@ -37,6 +64,8 @@ export function visibilityFromForm(fd: FormData) {
     showPhone: bool(fd, "showPhone"),
     showWhatsapp: bool(fd, "showWhatsapp"),
     showViber: bool(fd, "showViber"),
+    showLinkedin: bool(fd, "showLinkedin"),
+    showFacebook: bool(fd, "showFacebook"),
   };
 }
 

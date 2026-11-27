@@ -73,7 +73,7 @@ async function main() {
 
   const pw = await bcrypt.hash("Resztvevo123!", 12);
   const people = [
-    { name: "Kiss Anna", email: "anna@example.com", organization: "Példa Kft.", jobTitle: "Ügyvezető", phone: "+36301112222", whatsapp: "+36301112222", showPhone: true, showWhatsapp: true, showEmail: true },
+    { name: "Kiss Anna", email: "anna@example.com", organization: "Példa Kft.", jobTitle: "Ügyvezető", phone: "+36301112222", whatsapp: "+36301112222", linkedinUrl: "https://www.linkedin.com/in/minta-anna", showPhone: true, showWhatsapp: true, showEmail: true },
     { name: "Horváth Bence", email: "bence@example.com", organization: "Minta Bank", jobTitle: "IT vezető", viber: "+36203334444", showViber: true, showEmail: false },
   ];
   for (const p of people) {

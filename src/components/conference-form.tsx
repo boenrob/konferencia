@@ -21,7 +21,9 @@ export function ConferenceForm({ action, c }: { action: (s: FormState, fd: FormD
         <Field name="endDate" label="Zárás napja" type="date" required defaultValue={toInputDate(c?.endDate)} />
         <Field name="venue" label="Helyszín neve" defaultValue={c?.venue} placeholder="pl. Bálna Budapest" />
         <Field name="location" label="Város" defaultValue={c?.location} />
-        <Field name="address" label="Cím" defaultValue={c?.address} className="sm:col-span-2" />
+        <Field name="address" label="Cím" defaultValue={c?.address} className="sm:col-span-2" hint="Ebből készül a térkép és a Google Maps / Waze navigációs link." />
+        <Field name="latitude" label="Szélesség (opcionális)" defaultValue={c?.latitude} placeholder="47.4875" hint="Pontos helyhez: Google Mapsben jobb klikk a helyre, és a megjelenő első számpár." />
+        <Field name="longitude" label="Hosszúság (opcionális)" defaultValue={c?.longitude} placeholder="19.0700" />
       </div>
       <div className="card grid gap-4 p-6 sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">Jelentkezés</h2>

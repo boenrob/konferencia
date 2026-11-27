@@ -6,6 +6,8 @@ import { loadConference, loadProgram } from "@/services/conference";
 import { registrationBlocker } from "@/services/registration";
 import { ProgramList, SpeakerGrid } from "@/components/conference";
 import { Alert } from "@/components/ui";
+import { VenueMap } from "@/components/venue-map";
+import { hasPlace } from "@/lib/maps";
 
 export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ zart?: string; jelentkezve?: string }> }) {
   const { slug } = await params;
@@ -33,6 +35,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </div>
           <ProgramList talks={talks.slice(0, 8)} slug={slug} />
         </section>
+        {hasPlace(c) && (
+          <section id="helyszin">
+            <h2 className="mb-4 text-xl font-bold">Helyszín és megközelítés</h2>
+            <VenueMap c={c} />
+          </section>
+        )}
         <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-bold">Előadók</h2>
@@ -47,7 +55,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex gap-3"><CalendarDays className="h-5 w-5 shrink-0 text-brand-600" /><div><dt className="text-slate-500">Időpont</dt><dd className="font-medium">{formatDateRange(c.startDate, c.endDate)}</dd></div></div>
             {(c.venue || c.location || c.address) && (
-              <div className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-brand-600" /><div><dt className="text-slate-500">Helyszín</dt><dd className="font-medium">{c.venue}</dd><dd>{[c.address, c.location].filter(Boolean).join(", ")}</dd></div></div>
+              <div className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-brand-600" /><div><dt className="text-slate-500">Helyszín</dt><dd className="font-medium">{c.venue}</dd><dd>{[c.address, c.location].filter(Boolean).join(", ")}</dd><dd><a href="#helyszin" className="link text-xs">Térkép és navigáció ↓</a></dd></div></div>
             )}
             <div className="flex gap-3"><Users className="h-5 w-5 shrink-0 text-brand-600" /><div><dt className="text-slate-500">Résztvevők</dt><dd className="font-medium">{count}{c.capacity ? ` / ${c.capacity} fő` : " fő"}</dd></div></div>
             {c.priceAmount ? (

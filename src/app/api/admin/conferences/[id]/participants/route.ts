@@ -13,7 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const regs = await db.registration.findMany({ where: { conferenceId: id }, include: { user: true }, orderBy: { user: { name: "asc" } } });
   const csv = Papa.unparse(
     regs.map((r) => ({
-      Név: r.user.name, Email: r.user.email, Telefon: r.user.phone ?? "", WhatsApp: r.user.whatsapp ?? "", Viber: r.user.viber ?? "",
+      Név: r.user.name, Email: r.user.email, Telefon: r.user.phone ?? "", WhatsApp: r.user.whatsapp ?? "", Viber: r.user.viber ?? "", LinkedIn: r.user.linkedinUrl ?? "", Facebook: r.user.facebookUrl ?? "",
       Szervezet: r.user.organization ?? "", Beosztás: r.user.jobTitle ?? "", Állapot: registrationStatusLabel[r.status],
       Forrás: r.source, Megjegyzés: r.note ?? "", Jelentkezett: r.createdAt.toISOString(),
     })),

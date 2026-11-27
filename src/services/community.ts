@@ -29,10 +29,10 @@ export async function conversations(conferenceId: string, userId: string) {
   const msgs = await db.message.findMany({
     where: { conferenceId, OR: [{ senderId: userId }, { recipientId: userId }] },
     orderBy: { createdAt: "desc" },
-    include: { sender: { select: { id: true, name: true } }, recipient: { select: { id: true, name: true } } },
+    include: { sender: { select: { id: true, name: true, avatarKey: true } }, recipient: { select: { id: true, name: true, avatarKey: true } } },
     take: 1000,
   });
-  const map = new Map<string, { other: { id: string; name: string }; last: (typeof msgs)[number]; unread: number }>();
+  const map = new Map<string, { other: { id: string; name: string; avatarKey: string | null }; last: (typeof msgs)[number]; unread: number }>();
   for (const m of msgs) {
     const other = m.senderId === userId ? m.recipient : m.sender;
     const entry = map.get(other.id) ?? { other, last: m, unread: 0 };

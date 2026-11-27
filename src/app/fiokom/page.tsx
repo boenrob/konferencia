@@ -6,8 +6,9 @@ import { formatDateRange } from "@/lib/format";
 import { ActionForm, ConfirmButton, Field, SubmitButton } from "@/components/forms";
 import { ProfileFields } from "@/components/profile-fields";
 import { VisibilityFields } from "@/components/visibility-fields";
-import { Alert, Badge, CardSection, EmptyState, PageHeader } from "@/components/ui";
-import { cancelRegistrationAction, changePasswordAction, resendVerificationAction, updateProfileAction, updateVisibilityAction } from "./actions";
+import { Alert, Avatar, Badge, CardSection, EmptyState, PageHeader } from "@/components/ui";
+import { cancelRegistrationAction, changePasswordAction, removeAvatarAction, resendVerificationAction, updateProfileAction, updateVisibilityAction, uploadAvatarAction } from "./actions";
+import { avatarUrl } from "@/lib/avatar";
 
 export const metadata = { title: "Fiókom" };
 
@@ -94,6 +95,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ u
           )}
         </div>
         <div className="space-y-6">
+          <CardSection title="Profilkép" description="A konferenciák résztvevői látják a listában, az üzeneteknél és a fórumban.">
+            <div className="flex items-center gap-4">
+              <Avatar name={user.name} size={72} src={avatarUrl(user)} />
+              <div className="min-w-0 flex-1">
+                <ActionForm action={uploadAvatarAction} resetOnSuccess className="space-y-3">
+                  <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required className="input file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1 file:text-brand-800" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SubmitButton className="btn-primary btn-sm" pendingText="Feltöltés…">Kép feltöltése</SubmitButton>
+                    <span className="text-xs text-slate-500">JPG, PNG, WEBP · max. 5 MB</span>
+                  </div>
+                </ActionForm>
+                {user.avatarKey && <div className="mt-2"><ConfirmButton action={removeAvatarAction} confirm="Törlöd a profilképet?" className="btn-ghost btn-sm text-red-600">Kép törlése</ConfirmButton></div>}
+              </div>
+            </div>
+          </CardSection>
           <CardSection title="Személyes adatok" description="Ezeket az adatokat használjuk minden jelentkezésednél.">
             <ActionForm action={updateProfileAction}>
               <ProfileFields user={user} withBio />
