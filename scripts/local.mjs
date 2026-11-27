@@ -57,7 +57,7 @@ try {
   await run("npx", ["prisma", "migrate", "deploy"]);
   await run("npx", ["tsx", "prisma/seed.ts"]);
   if (prod) await run("npx", ["next", "build"]);
-  console.log("\n▶ Az oldal indul: http://localhost:${process.env.PORT || 3000}  (leállítás: Ctrl+C)\n");
+  console.log(`\n▶ Az oldal indul: http://localhost:${process.env.PORT || 3000}  (leállítás: Ctrl+C)\n`);
   child = spawn("npx", ["next", prod ? "start" : "dev", "-p", process.env.PORT || "3000"], { cwd: root, stdio: "inherit", env: { ...process.env, DATABASE_URL: DB_URL } });
   child.on("exit", stop);
 } catch (e) {
