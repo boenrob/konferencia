@@ -18,6 +18,19 @@ Konferenciák kezelésére szolgáló webalkalmazás: konferencia-profiloldalak,
 | Import | CSV vagy Excel (.xlsx), magyar/angol fejlécek felismerése, hibás/ismétlődő sorok jelzése, meghívó e-mail a fiók aktiválásához; CSV export |
 | Szerepkörök | Főadmin (minden), konferenciánkénti szervezők (az adott konferencia kezelése), résztvevők |
 
+## Legegyszerűbb indítás a saját gépen (Mac / Windows / Linux)
+
+Csak a **Node.js** kell (20-as vagy újabb, letölthető: https://nodejs.org – az „LTS” változat). Külön adatbázist nem kell telepíteni: a program beépített PostgreSQL-t indít a projekt `.data` mappájában.
+
+```bash
+cd /Users/langrobert/konf      # a projekt mappája
+npm install                    # csak az első alkalommal (pár perc)
+npm run local                  # indítás, majd böngészőben: http://localhost:3000
+```
+
+Leállítás: `Ctrl+C` a terminálban. Az adatok megmaradnak a következő indításig.
+Gyorsabb, „éles” módú futtatás: `npm run local -- --prod`.
+
 ## Gyors indítás (Docker)
 
 ```bash

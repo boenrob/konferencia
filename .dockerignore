@@ -5,3 +5,4 @@ uploads
 .env
 e2e
 tests
+.data
